@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaulative Studio PM — Agency Operating System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0D',
+            surface: '#141418',
+            surfaceHover: '#1C1C22',
+            borderSubtle: '#26262E',
+            kaulative: '#FACC15',
+            kaulativeHover: '#EAB308',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0B0B0D;
+      --bg-surface: #141418;
+      --border-subtle: #26262E;
+      --accent-yellow: #FACC15;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #F4F4F5;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-grid-texture {
+      background-color: #0B0B0D;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .kaulative-card {
+      background-color: #141418;
+      border: 1px solid #26262E;
+      border-radius: 16px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .kaulative-card:hover {
+      border-color: #363642;
+    }
+
+    .kaulative-yellow-card {
+      background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%);
+      color: #0B0B0D;
+      border-radius: 16px;
+      box-shadow: 0 12px 36px -10px rgba(250, 204, 21, 0.25);
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Form Input Styles */
+    .form-input {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0.75rem;
+      background-color: #0B0B0D;
+      border: 1px solid #26262E;
+      font-size: 0.8rem;
+      color: #F4F4F5;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-input::placeholder { color: #52525B; }
+    .form-input:focus { border-color: #FACC15; }
+    .form-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #A1A1AA;
+      margin-bottom: 0.35rem;
+    }
+    .form-helper {
+      font-size: 0.66rem;
+      color: #71717A;
+      margin-top: 0.25rem;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0B0D; }
+    ::-webkit-scrollbar-thumb { background: #26262E; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .animate-soft-pulse { animation: softPulse 2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-grid-texture min-h-screen flex text-zinc-100 antialiased selection:bg-kaulative selection:text-obsidian">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0E0E12]/95 backdrop-blur-xl border-r border-borderSubtle flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+    <!-- Logo Header -->
+    <div class="p-5 flex items-center justify-between border-b border-borderSubtle">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="text-white">
+            <path d="M5 4l7 8 7-8" />
+            <path d="M5 20l7-8 7 8" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-lg tracking-tight text-white">Kaulative</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider bg-kaulative text-obsidian rounded-md leading-none">PM</span>
+        </div>
+      </div>
+      <button class="lg:hidden p-1.5 text-zinc-400 hover:text-white rounded-lg cursor-pointer" onclick="toggleSidebar(false)">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="mainNav"></nav>
+
+    <!-- Footer Controls -->
+    <div class="p-4 border-t border-borderSubtle space-y-2">
+      <div class="rounded-xl bg-white/[0.02] border border-borderSubtle p-3 mb-2">
+        <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
+          <span>Hari Ini</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </div>
+        <div class="text-xs font-semibold text-white" id="sidebarDateLabel">27 Des 2026</div>
+        <div class="text-[11px] text-zinc-500 mt-0.5" id="sidebarCountLabel">0 Tim · 0 Brand</div>
+      </div>
+
+      <button onclick="openSampleConfirmModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-kaulative bg-kaulative/10 hover:bg-kaulative/20 border border-kaulative/25 rounded-xl transition cursor-pointer">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        Isi Contoh Format (1 Baris)
+      </button>
+      <button onclick="openResetModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl border border-transparent hover:border-rose-500/20 transition cursor-pointer">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        Reset / Kosongkan Data
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-[#0B0B0D]/85 backdrop-blur-xl border-b border-borderSubtle px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button class="lg:hidden p-2 -ml-2 text-zinc-400 hover:text-white rounded-xl hover:bg-white/[0.05] cursor-pointer" onclick="toggleSidebar(true)">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="pageTitle" class="text-lg sm:text-xl font-bold tracking-tight text-white truncate">Dashboard</h1>
+          <p id="pageSubtitle" class="text-xs text-zinc-400 hidden sm:block truncate">Ringkasan operasional, prioritas mendesak & status agency.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openQuickAddMenu()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs sm:text-sm transition shadow-lg shadow-kaulative/15 cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+          <span class="hidden sm:inline">Tambah Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- View Content -->
+    <main id="appContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto"></main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Overlay -->
+  <div id="modalOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
+    <div id="modalContent" class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl"></div>
+  </div>
+
+  <!-- Quick Add Menu Modal -->
+  <div id="quickAddModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[85] hidden items-center justify-center p-4" onclick="if(event.target===this) closeQuickAddMenu()">
+    <div class="bg-surface border border-borderSubtle rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-bold text-white">Tambah Data Baru</h3>
+        <button onclick="closeQuickAddMenu()" class="p-1 text-zinc-400 hover:text-white rounded-lg cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button onclick="closeQuickAddMenu(); openBrandModal()" class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-borderSubtle text-left transition cursor-pointer">
+          <div class="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center"><i data-lucide="briefcase" class="w-4 h-4"></i></div>
+          <div><div class="text-sm font-semibold text-white">Brand Klien</div><div class="text-[11px] text-zinc-400">Daftar klien aktif & kontrak</div></div>
+        </button>
+        <button onclick="closeQuickAddMenu(); openTeamModal()" class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-borderSubtle text-left transition cursor-pointer">
+          <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="user-plus" class="w-4 h-4"></i></div>
+          <div><div class="text-sm font-semibold text-white">Anggota Tim</div><div class="text-[11px] text-zinc-400">PIC & kapasitas kerja maks</div></div>
+        </button>
+        <button onclick="closeQuickAddMenu(); openTaskModal()" class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-borderSubtle text-left transition cursor-pointer">
+          <div class="w-9 h-9 rounded-lg bg-kaulative/15 text-kaulative flex items-center justify-center"><i data-lucide="check-square" class="w-4 h-4"></i></div>
+          <div><div class="text-sm font-semibold text-white">Task Operasional</div><div class="text-[11px] text-zinc-400">Shooting, editing, posting, dll.</div></div>
+        </button>
+        <button onclick="closeQuickAddMenu(); openKontenModal()" class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-borderSubtle text-left transition cursor-pointer">
+          <div class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+          <div><div class="text-sm font-semibold text-white">Konten Pipeline</div><div class="text-[11px] text-zinc-400">Ide hingga tayang & approval</div></div>
+        </button>
+        <button onclick="closeQuickAddMenu(); openPerformaModal()" class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-borderSubtle text-left transition cursor-pointer">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></div>
+          <div><div class="text-sm font-semibold text-white">Performa Postingan</div><div class="text-[11px] text-zinc-400">Reach, views, likes, saves, ER</div></div>
+        </button>
+        <button onclick="closeQuickAddMenu(); openInvoiceModal()" class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-borderSubtle text-left transition cursor-pointer">
+          <div class="w-9 h-9 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></div>
+          <div><div class="text-sm font-semibold text-white">Invoice Klien</div><div class="text-[11px] text-zinc-400">Tagihan & jatuh tempo</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & CLEAN EMPTY STATE (No decoy data by default)
+    // =========================================================================
+    const STORAGE_KEY = 'kaulative_studio_pm_clean_v2';
+    const TODAY_STR = new Date().toISOString().split('T')[0];
+
+    const ACTIVITY_ICONS = {
+      'Planning': '💡',
+      'Shooting': '🎬',
+      'Editing': '✂️',
+      'Revisi': '🔁',
+      'Posting': '📤',
+      'Meeting': '🤝',
+      'Report': '📊'
+    };
+
+    const KONTEN_STAGES = [
+      'Ide',
+      'Brief',
+      'Produksi',
+      'Editing',
+      'Review Internal',
+      'Siap Kirim ke Klien',
+      'Approval Klien',
+      'Revisi',
+      'Siap Posting',
+      'Terjadwal',
+      'Sudah Posting'
+    ];
+
+    const EMPTY_DATA = {
+      brands: [],
+      tim: [],
+      tasks: [],
+      konten: [],
+      performa: [],
+      invoices: []
+    };
+
+    // 1-Row Sample Format Simulation (triggered ONLY when user clicks the button)
+    const SAMPLE_ONE_ROW = {
+      brands: [
+        {
+          id: 'BRD-1',
+          nama: 'Primo Home & Autocare',
+          picKlien: 'Budi Santoso',
+          paket: 'Social Media Management',
+          target: 15,
+          mulai: TODAY_STR,
+          akhir: '2027-03-31',
+          status: 'Aktif',
+          fee: 2500000,
+          am: 'Dima Syauqi',
+          link: 'https://drive.google.com/drive/folders/contoh',
+          catatan: 'Prioritas konversi TikTok Shop'
+        }
+      ],
+      tim: [
+        {
+          id: 'TM-1',
+          nama: 'Dhafin Fadhlur Rahman',
+          peran: 'Director & Project Manager',
+          kontak: '081234567890',
+          kapasitas: 8,
+          catatan: 'Fokus strategi & approval klien'
+        }
+      ],
+      tasks: [
+        {
+          id: 'TSK-1',
+          tgl: TODAY_STR,
+          brand: 'Primo Home & Autocare',
+          kategori: 'Shooting',
+          kegiatan: 'Shooting Reels produk baru',
+          deskripsi: 'Shooting Reels produk baru (batch minggu 1)',
+          qty: 5,
+          satuan: 'Reels',
+          platform: 'Instagram',
+          deadline: TODAY_STR,
+          status: 'Proses',
+          prioritas: 'Tinggi',
+          catatan: 'Bawa properti & produk lengkap',
+          pic: 'Dhafin Fadhlur Rahman',
+          approval: 'Menunggu Klien',
+          link: 'https://drive.google.com/drive/folders/contoh'
+        }
+      ],
+      konten: [
+        {
+          id: 'KTN-001',
+          brand: 'Primo Home & Autocare',
+          judul: '5 ide hampers akhir tahun',
+          format: 'Reels',
+          platform: 'Instagram',
+          pilar: 'Edukasi',
+          stage: 'Approval Klien',
+          revisiKe: 0,
+          tglKirim: TODAY_STR,
+          tglPost: TODAY_STR,
+          pic: 'Dhafin Fadhlur Rahman',
+          link: 'https://drive.google.com/file/d/contoh',
+          catatan: 'Ganti hook 3 detik pertama'
+        }
+      ],
+      performa: [
+        {
+          id: 'PRF-1',
+          kontenId: 'KTN-001',
+          brand: 'Primo Home & Autocare',
+          platform: 'Instagram Reels',
+          tgl: TODAY_STR,
+          link: 'https://instagram.com/p/contoh',
+          reach: 4200,
+          views: 6800,
+          likes: 310,
+          komentar: 24,
+          shares: 41,
+          saves: 58,
+          klikLink: 35,
+          followerBaru: 22,
+          catatan: 'Hook 3 detik pertama kuat, banyak save'
+        }
+      ],
+      invoices: [
+        {
+          id: 'INV-2026-12-PRIMO',
+          brand: 'Primo Home & Autocare',
+          periode: 'Des 2026',
+          nominal: 1500000,
+          terbit: TODAY_STR,
+          jatuhTempo: TODAY_STR,
+          status: 'Belum Bayar',
+          tglBayar: '',
+          catatan: 'Termin bulan Desember'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    let state = loadState();
+    let currentView = 'dashboard';
+    let kontenViewMode = 'kanban';
+    let calendarMonth = new Date().getMonth();
+    let calendarYear = new Date().getFullYear();
+    let filters = {
+      taskSearch: '', taskBrand: 'Semua', taskPic: 'Semua', taskStatus: 'Semua',
+      calBrand: 'Semua', calPic: 'Semua',
+      kontenSearch: '', kontenBrand: 'Semua',
+      perfBrand: 'Semua'
+    };
+    let chartInstances = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...EMPTY_DATA, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Gagal load localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(EMPTY_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal save localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function daysDiff(dateStrA, dateStrB = TODAY_STR) {
+      if (!dateStrA) return 0;
+      const a = new Date(dateStrA + 'T00:00:00');
+      const b = new Date(dateStrB + 'T00:00:00');
+      return Math.round((a - b) / (1000 * 60 * 60 * 24));
+    }
+
+    function isTaskLate(t) { return t.status !== 'Selesai' && daysDiff(t.deadline) < 0; }
+    function isClientSlow(k) { return k.stage === 'Approval Klien' && k.tglKirim && daysDiff(k.tglKirim) < -2; }
+    function isInvoiceLate(inv) { return inv.status !== 'Lunas' && daysDiff(inv.jatuhTempo) < 0; }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = type === 'success'
+        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+        : type === 'warning'
+        ? 'bg-kaulative/15 border-kaulative/40 text-kaulative'
+        : 'bg-rose-500/15 border-rose-500/40 text-rose-300';
+      el.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl border backdrop-blur-md text-xs font-semibold shadow-xl transition-all duration-300 ${styles}`;
+      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      sb.classList.toggle('-translate-x-full', !open);
+      bd.classList.toggle('hidden', !open);
+    }
+
+    function openQuickAddMenu() {
+      const m = document.getElementById('quickAddModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeQuickAddMenu() {
+      const m = document.getElementById('quickAddModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function openModal(html) {
+      const ov = document.getElementById('modalOverlay');
+      document.getElementById('modalContent').innerHTML = html;
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeModal() {
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Selesai': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
+        'Lunas': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
+        'Aktif': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
+        'Disetujui': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
+        'Proses': 'bg-kaulative/15 text-kaulative border-kaulative/30',
+        'Menunggu Klien': 'bg-kaulative/15 text-kaulative border-kaulative/30',
+        'Belum Bayar': 'bg-rose-500/15 text-rose-400 border-rose-500/25',
+        'Belum Mulai': 'bg-slate-500/15 text-slate-300 border-slate-500/25',
+        'Belum Dikirim': 'bg-slate-500/15 text-slate-300 border-slate-500/25',
+        'Tidak Perlu': 'bg-zinc-800 text-zinc-400 border-borderSubtle'
+      };
+      return map[status] || 'bg-zinc-800 text-zinc-300 border-borderSubtle';
+    }
+
+    function emptyStateHTML(icon, title, desc, btnLabel, btnAction) {
+      return `
+        <div class="kaulative-card p-10 sm:p-14 text-center flex flex-col items-center justify-center">
+          <div class="w-12 h-12 rounded-2xl bg-white/[0.04] border border-borderSubtle text-zinc-400 flex items-center justify-center mb-4">
+            <i data-lucide="${icon}" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1">${title}</h3>
+          <p class="text-xs text-zinc-400 max-w-md mb-5 leading-relaxed">${desc}</p>
+          ${btnLabel ? `<button onclick="${btnAction}" class="px-5 py-2.5 rounded-full bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs flex items-center gap-2 transition cursor-pointer shadow-lg shadow-kaulative/15"><i data-lucide="plus" class="w-4 h-4"></i>${btnLabel}</button>` : ''}
+        </div>
+      `;
+    }
+
+    function getBrandOptions(selected) {
+      if (state.brands.length === 0) return `<option value="">Belum ada Brand (bisa diketik manual di menu Brand)</option>`;
+      return state.brands.map(b => `<option value="${b.nama}" ${selected===b.nama?'selected':''}>${b.nama}</option>`).join('');
+    }
+
+    function getTeamOptions(selected) {
+      if (state.tim.length === 0) return `<option value="">Belum ada Tim (tambah di menu Brand & Tim)</option>`;
+      return state.tim.map(m => `<option value="${m.nama}" ${selected===m.nama?'selected':''}>${m.nama}</option>`).join('');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', subtitle: 'Ringkasan operasional, prioritas mendesak & status agency.' },
+      { id: 'kalender', label: 'Kalender', icon: 'calendar', subtitle: 'Jadwal kegiatan produksi, editing, posting & meeting bulanan.' },
+      { id: 'tasks', label: 'Task Tracker', icon: 'check-square', subtitle: 'Operasional harian/batch dengan auto-alert Telat & Sisa Hari.' },
+      { id: 'konten', label: 'Pipeline Konten', icon: 'layers', subtitle: 'Alur produksi 11 tahap & deteksi otomatis keterlambatan klien.' },
+      { id: 'performa', label: 'Performa & Laporan', icon: 'bar-chart-3', subtitle: 'Tracking insight postingan, kalkulasi ER otomatis & perbandingan brand.' },
+      { id: 'brand-tim', label: 'Brand & Tim', icon: 'users', subtitle: 'Daftar klien aktif, kontrak & kapasitas beban kerja tim.' },
+      { id: 'invoice', label: 'Invoice', icon: 'receipt', subtitle: 'Tracking tagihan, piutang berjalan & alert jatuh tempo.' }
+    ];
+
+    function renderNav() {
+      const lateTasks = state.tasks.filter(isTaskLate).length;
+      const slowClient = state.konten.filter(isClientSlow).length;
+      const lateInv = state.invoices.filter(isInvoiceLate).length;
+
+      document.getElementById('sidebarDateLabel').textContent = formatDateID(TODAY_STR);
+      document.getElementById('sidebarCountLabel').textContent = `${state.tim.length} Tim · ${state.brands.length} Brand`;
+
+      document.getElementById('mainNav').innerHTML = NAV_ITEMS.map(item => {
+        const active = currentView === item.id;
+        let badge = '';
+        if (item.id === 'tasks' && lateTasks > 0) badge = `<span class="ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-400 tabular-nums">${lateTasks}</span>`;
+        if (item.id === 'konten' && slowClient > 0) badge = `<span class="ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-kaulative/20 text-kaulative tabular-nums">${slowClient}</span>`;
+        if (item.id === 'invoice' && lateInv > 0) badge = `<span class="ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-400 tabular-nums">${lateInv}</span>`;
+
+        return `
+          <button onclick="switchView('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-kaulative text-obsidian shadow-lg shadow-kaulative/15'
+              : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+          }">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">${item.label}</span>
+            ${active ? '' : badge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchView(viewId) {
+      currentView = viewId;
+      const item = NAV_ITEMS.find(n => n.id === viewId);
+      document.getElementById('pageTitle').textContent = item.label;
+      document.getElementById('pageSubtitle').textContent = item.subtitle;
+      toggleSidebar(false);
+      renderApp();
+    }
+
+    function destroyCharts() {
+      Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch (e) {} });
+      chartInstances = {};
+    }
+
+    function renderApp() {
+      destroyCharts();
+      renderNav();
+      const container = document.getElementById('appContent');
+      switch (currentView) {
+        case 'dashboard': renderDashboard(container); break;
+        case 'kalender': renderKalender(container); break;
+        case 'tasks': renderTasks(container); break;
+        case 'konten': renderKonten(container); break;
+        case 'performa': renderPerforma(container); break;
+        case 'brand-tim': renderBrandTim(container); break;
+        case 'invoice': renderInvoice(container); break;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. VIEW: DASHBOARD
+    // =========================================================================
+    function renderDashboard(el) {
+      const totalTasks = state.tasks.length;
+      const selesai = state.tasks.filter(t => t.status === 'Selesai').length;
+      const proses = state.tasks.filter(t => t.status === 'Proses').length;
+      const belumMulai = state.tasks.filter(t => t.status === 'Belum Mulai').length;
+      const telat = state.tasks.filter(isTaskLate).length;
+      const due7 = state.tasks.filter(t => t.status !== 'Selesai' && daysDiff(t.deadline) >= 0 && daysDiff(t.deadline) <= 7).length;
+      const menungguKlien = state.tasks.filter(t => t.approval === 'Menunggu Klien').length + state.konten.filter(k => k.stage === 'Approval Klien').length;
+      const piutang = state.invoices.filter(i => i.status !== 'Lunas').reduce((s, i) => s + Number(i.nominal || 0), 0);
+      const invTelat = state.invoices.filter(isInvoiceLate).length;
+
+      const isAllEmpty = state.brands.length === 0 && state.tim.length === 0 && state.tasks.length === 0 && state.konten.length === 0;
+      const urgentTasks = state.tasks.filter(t => t.status !== 'Selesai').sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).slice(0, 6);
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          ${isAllEmpty ? `
+            <div class="kaulative-card p-6 border-kaulative/30 bg-kaulative/[0.04] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-kaulative text-obsidian text-[10px] font-extrabold uppercase tracking-wider">Siap Diisi Data Asli</div>
+                <h2 class="text-base sm:text-lg font-bold text-white">Selamat datang di Kaulative Studio PM</h2>
+                <p class="text-xs text-zinc-300 max-w-2xl">Semua data contoh/decoy sudah dikosongkan. Mulai dengan menambahkan <strong>Brand</strong> dan <strong>Anggota Tim</strong> terlebih dahulu agar dropdown otomatis terisi. Setiap form juga sudah dilengkapi contoh format.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button onclick="openBrandModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Tambah Brand</button>
+                <button onclick="openTeamModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white font-semibold text-xs border border-borderSubtle cursor-pointer">+ Tambah Tim</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="kaulative-yellow-card p-6">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-black/15 text-[11px] font-bold uppercase">Ringkasan Task</span>
+                <span class="text-2xl font-extrabold text-black/20 tabular-nums">01</span>
+              </div>
+              <div class="text-4xl font-extrabold tracking-tight tabular-nums">${totalTasks}</div>
+              <div class="text-sm font-bold mt-1">Total Task Operasional</div>
+              <div class="flex items-center gap-2 mt-3 text-xs font-semibold text-black/80">
+                <span>${selesai} Selesai</span> · <span>${proses} Proses</span> · <span>${belumMulai} Belum</span>
+              </div>
+            </div>
+
+            <div class="kaulative-card p-6">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/20 text-[11px] font-bold uppercase">Deadline</span>
+                <span class="text-2xl font-extrabold text-white/10 tabular-nums">02</span>
+              </div>
+              <div class="flex items-baseline gap-3">
+                <div class="text-4xl font-extrabold text-white tabular-nums">${telat}</div>
+                <span class="text-xs font-semibold text-zinc-400">Telat · <strong class="text-kaulative">${due7}</strong> (≤7 hari)</span>
+              </div>
+              <div class="text-sm font-semibold text-zinc-300 mt-1">Task Mendesak</div>
+              <button onclick="switchView('tasks')" class="mt-3 text-xs font-semibold text-kaulative hover:underline flex items-center gap-1 cursor-pointer">Buka Task Tracker <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+            </div>
+
+            <div class="kaulative-card p-6">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-kaulative/15 text-kaulative border border-kaulative/25 text-[11px] font-bold uppercase">Approval</span>
+                <span class="text-2xl font-extrabold text-white/10 tabular-nums">03</span>
+              </div>
+              <div class="text-4xl font-extrabold text-white tabular-nums">${menungguKlien}</div>
+              <div class="text-sm font-semibold text-zinc-300 mt-1">Menunggu Respon Klien</div>
+              <div class="mt-3 text-xs text-zinc-400">${state.konten.filter(isClientSlow).length > 0 ? `<span class="text-kaulative font-semibold animate-soft-pulse">${state.konten.filter(isClientSlow).length} konten KLIEN LAMBAT</span>` : 'Belum ada konten tertahan'}</div>
+            </div>
+
+            <div class="kaulative-card p-6">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 text-[11px] font-bold uppercase">Keuangan</span>
+                <span class="text-2xl font-extrabold text-white/10 tabular-nums">04</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">${formatRupiah(piutang)}</div>
+              <div class="text-sm font-semibold text-zinc-300 mt-1">Piutang Belum Terbayar</div>
+              <div class="mt-3 text-xs ${invTelat > 0 ? 'text-rose-400 font-semibold' : 'text-zinc-400'}">${invTelat} Invoice Telat Bayar</div>
+            </div>
+          </div>
+
+          <!-- Urgent Tasks Section -->
+          <div class="kaulative-card p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-bold text-white">Task Paling Mendesak</h2>
+                <p class="text-xs text-zinc-400">Menampilkan task aktif dengan deadline terdekat</p>
+              </div>
+              <button onclick="openTaskModal()" class="text-xs font-bold text-kaulative hover:underline cursor-pointer">+ Tambah Task</button>
+            </div>
+            ${urgentTasks.length === 0 ? `
+              <div class="py-10 text-center text-xs text-zinc-500 border border-dashed border-borderSubtle rounded-xl">
+                Belum ada task aktif. Klik <strong class="text-zinc-300">+ Tambah Task</strong> untuk mulai mencatat pekerjaan tim.
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-zinc-500">
+                      <th class="pb-3 font-semibold">Kegiatan & Brand</th>
+                      <th class="pb-3 font-semibold">PIC</th>
+                      <th class="pb-3 font-semibold">Deadline</th>
+                      <th class="pb-3 font-semibold text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-borderSubtle/60">
+                    ${urgentTasks.map(t => {
+                      const diff = daysDiff(t.deadline);
+                      const late = diff < 0;
+                      return `
+                        <tr class="hover:bg-white/[0.02] transition">
+                          <td class="py-3 pr-3">
+                            <div class="flex items-center gap-2.5">
+                              <span>${ACTIVITY_ICONS[t.kategori] || '📌'}</span>
+                              <div>
+                                <div class="text-sm font-semibold text-white">${t.kegiatan}</div>
+                                <div class="text-[11px] text-zinc-400">${t.brand || '-'} · ${t.qty} ${t.satuan} · ${t.platform}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3 pr-3 text-xs text-zinc-300">${t.pic || '-'}</td>
+                          <td class="py-3 pr-3 whitespace-nowrap">
+                            <div class="text-xs font-semibold ${late ? 'text-rose-400' : 'text-zinc-200'} tabular-nums">${formatDateID(t.deadline)}</div>
+                            <div class="text-[10px] font-bold ${late ? 'text-rose-500' : 'text-zinc-500'}">${late ? `TELAT ${Math.abs(diff)} HARI` : diff === 0 ? 'HARI INI' : `Sisa ${diff} hari`}</div>
+                          </td>
+                          <td class="py-3 text-right">
+                            <span class="px-2.5 py-1 rounded-full border text-[11px] font-semibold ${getStatusBadge(t.status)}">${t.status}</span>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. VIEW: KALENDER
+    // =========================================================================
+    function renderKalender(el) {
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+
+      const filteredTasks = state.tasks.filter(t => {
+        if (filters.calBrand !== 'Semua' && t.brand !== filters.calBrand) return false;
+        if (filters.calPic !== 'Semua' && t.pic !== filters.calPic) return false;
+        return true;
+      });
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        cells.push(`<div class="min-h-[88px] sm:min-h-[108px] bg-white/[0.01] border border-borderSubtle/40 rounded-xl p-2 opacity-30"></div>`);
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = dateStr === TODAY_STR;
+        const dayTasks = Array.from(new Map(filteredTasks.filter(t => t.tgl === dateStr || t.deadline === dateStr).map(x => [x.id, x])).values());
+        cells.push(`
+          <div class="min-h-[88px] sm:min-h-[108px] rounded-xl p-2 border ${isToday ? 'bg-kaulative/[0.08] border-kaulative/60' : 'bg-surface border-borderSubtle'}">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold tabular-nums ${isToday ? 'px-1.5 py-0.5 rounded bg-kaulative text-obsidian' : 'text-zinc-400'}">${day}</span>
+            </div>
+            <div class="space-y-1">
+              ${dayTasks.slice(0, 3).map(t => `
+                <div onclick="openTaskModal('${t.id}')" class="px-1.5 py-1 rounded-lg text-[10px] font-semibold truncate cursor-pointer border ${t.status==='Selesai' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' : isTaskLate(t) ? 'bg-rose-500/15 border-rose-500/30 text-rose-300' : 'bg-white/[0.05] border-borderSubtle text-zinc-200 hover:border-kaulative/40'}">
+                  ${ACTIVITY_ICONS[t.kategori] || '📌'} ${t.brand || t.kegiatan}
+                </div>
+              `).join('')}
+              ${dayTasks.length > 3 ? `<div class="text-[10px] text-zinc-500 pl-1">+${dayTasks.length - 3} lainnya</div>` : ''}
+            </div>
+          </div>
+        `);
+      }
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="kaulative-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-borderSubtle cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <div class="min-w-[150px] text-center font-bold text-white text-sm">${monthNames[calendarMonth]} ${calendarYear}</div>
+              <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-borderSubtle cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="filters.calBrand=this.value; renderApp()" class="form-input !w-auto !py-2 !text-xs">
+                <option value="Semua">Semua Brand</option>
+                ${state.brands.map(b => `<option value="${b.nama}" ${filters.calBrand===b.nama?'selected':''}>${b.nama}</option>`).join('')}
+              </select>
+              <select onchange="filters.calPic=this.value; renderApp()" class="form-input !w-auto !py-2 !text-xs">
+                <option value="Semua">Semua PIC</option>
+                ${state.tim.map(m => `<option value="${m.nama}" ${filters.calPic===m.nama?'selected':''}>${m.nama}</option>`).join('')}
+              </select>
+              <button onclick="openTaskModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Task</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 px-1">
+            ${Object.entries(ACTIVITY_ICONS).map(([k, v]) => `<span>${v} ${k}</span>`).join('')}
+          </div>
+
+          <div class="overflow-x-auto pb-2">
+            <div class="min-w-[700px]">
+              <div class="grid grid-cols-7 gap-2 mb-2 text-center text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+              </div>
+              <div class="grid grid-cols-7 gap-2">${cells.join('')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarMonth += delta;
+      if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+      if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+      renderApp();
+    }
+
+    // =========================================================================
+    // 7. VIEW: TASK TRACKER
+    // =========================================================================
+    function renderTasks(el) {
+      if (state.tasks.length === 0) {
+        el.innerHTML = emptyStateHTML('check-square', 'Belum ada data Task', 'Catat operasional harian atau batch seperti shooting, editing, revisi, posting, dan meeting. Setiap kolom input sudah dilengkapi contoh format.', 'Tambah Task Pertama', 'openTaskModal()');
+        return;
+      }
+
+      const list = state.tasks.filter(t => {
+        const q = filters.taskSearch.toLowerCase();
+        if (q && !(`${t.kegiatan} ${t.deskripsi} ${t.brand} ${t.pic}`.toLowerCase().includes(q))) return false;
+        if (filters.taskBrand !== 'Semua' && t.brand !== filters.taskBrand) return false;
+        if (filters.taskPic !== 'Semua' && t.pic !== filters.taskPic) return false;
+        if (filters.taskStatus !== 'Semua') {
+          if (filters.taskStatus === 'Telat') { if (!isTaskLate(t)) return false; }
+          else if (t.status !== filters.taskStatus) return false;
+        }
+        return true;
+      });
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="kaulative-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+              <input type="text" value="${filters.taskSearch}" oninput="filters.taskSearch=this.value; renderTasks(document.getElementById('appContent')); lucide.createIcons();" placeholder="Cari kegiatan, brand, PIC..." class="form-input !w-auto flex-1 min-w-[180px] max-w-xs">
+              <select onchange="filters.taskBrand=this.value; renderApp()" class="form-input !w-auto !text-xs">
+                <option value="Semua">Semua Brand</option>
+                ${state.brands.map(b => `<option value="${b.nama}" ${filters.taskBrand===b.nama?'selected':''}>${b.nama}</option>`).join('')}
+              </select>
+              <select onchange="filters.taskStatus=this.value; renderApp()" class="form-input !w-auto !text-xs">
+                <option value="Semua">Semua Status</option>
+                <option value="Telat" ${filters.taskStatus==='Telat'?'selected':''}>Telat</option>
+                <option value="Belum Mulai" ${filters.taskStatus==='Belum Mulai'?'selected':''}>Belum Mulai</option>
+                <option value="Proses" ${filters.taskStatus==='Proses'?'selected':''}>Proses</option>
+                <option value="Selesai" ${filters.taskStatus==='Selesai'?'selected':''}>Selesai</option>
+              </select>
+            </div>
+            <button onclick="openTaskModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Tambah Task</button>
+          </div>
+
+          <div class="kaulative-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-borderSubtle bg-white/[0.02] text-[11px] uppercase tracking-wider text-zinc-500">
+                    <th class="py-3.5 px-4 font-semibold">Kegiatan & Brand</th>
+                    <th class="py-3.5 px-3 font-semibold">Qty / Platform</th>
+                    <th class="py-3.5 px-3 font-semibold">Deadline</th>
+                    <th class="py-3.5 px-3 font-semibold">PIC</th>
+                    <th class="py-3.5 px-3 font-semibold">Status</th>
+                    <th class="py-3.5 px-3 font-semibold">Approval</th>
+                    <th class="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderSubtle/60">
+                  ${list.map(t => {
+                    const diff = daysDiff(t.deadline);
+                    const late = isTaskLate(t);
+                    return `
+                      <tr class="hover:bg-white/[0.02] transition">
+                        <td class="py-3.5 px-4">
+                          <div class="flex items-start gap-2.5">
+                            <span>${ACTIVITY_ICONS[t.kategori] || '📌'}</span>
+                            <div>
+                              <div class="text-sm font-semibold text-white">${t.kegiatan}</div>
+                              <div class="text-[11px] text-zinc-400">${t.brand || '-'} · ${t.deskripsi || t.kategori}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-3 text-xs whitespace-nowrap"><div class="text-zinc-200 font-semibold">${t.qty} ${t.satuan}</div><div class="text-zinc-500 text-[11px]">${t.platform}</div></td>
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                          <div class="text-xs font-semibold ${late ? 'text-rose-400' : 'text-zinc-200'} tabular-nums">${formatDateID(t.deadline)}</div>
+                          <div class="text-[10px] font-bold ${late ? 'text-rose-500' : 'text-zinc-500'}">${t.status==='Selesai' ? 'Selesai' : late ? `TELAT ${Math.abs(diff)} HARI` : diff===0 ? 'HARI INI' : `Sisa ${diff} hari`}</div>
+                        </td>
+                        <td class="py-3.5 px-3 text-xs text-zinc-300">${t.pic || '-'}</td>
+                        <td class="py-3.5 px-3">
+                          <select onchange="quickUpdateTaskStatus('${t.id}', this.value)" class="text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-surface cursor-pointer outline-none ${getStatusBadge(t.status)}">
+                            <option value="Belum Mulai" ${t.status==='Belum Mulai'?'selected':''}>Belum Mulai</option>
+                            <option value="Proses" ${t.status==='Proses'?'selected':''}>Proses</option>
+                            <option value="Selesai" ${t.status==='Selesai'?'selected':''}>Selesai</option>
+                          </select>
+                        </td>
+                        <td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-full border text-[11px] font-semibold ${getStatusBadge(t.approval)}">${t.approval}</span></td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                          ${t.link ? `<a href="${t.link}" target="_blank" class="inline-block p-1.5 text-zinc-400 hover:text-kaulative"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+                          <button onclick="openTaskModal('${t.id}')" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="deleteTask('${t.id}')" class="p-1.5 text-zinc-400 hover:text-rose-400 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickUpdateTaskStatus(id, status) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.status = status; saveState(); showToast(`Status diperbarui ke ${status}`); renderApp(); }
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState(); showToast('Task dihapus', 'warning'); renderApp();
+    }
+
+    function openTaskModal(id = null) {
+      const existing = id ? state.tasks.find(t => t.id === id) : null;
+      const t = existing || {
+        tgl: TODAY_STR, brand: state.brands[0]?.nama || '', kategori: 'Shooting', kegiatan: '', deskripsi: '',
+        qty: '', satuan: 'Reels', platform: 'Instagram', deadline: TODAY_STR, status: 'Belum Mulai',
+        prioritas: 'Sedang', catatan: '', pic: state.tim[0]?.nama || '', approval: 'Belum Dikirim', link: ''
+      };
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-base font-bold text-white">${existing ? 'Edit Task Operasional' : 'Tambah Task Operasional'}</h3>
+            <button onclick="closeModal()" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="saveTaskForm(event, '${id || ''}')" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">Brand</label>
+                <select name="brand" class="form-input">${getBrandOptions(t.brand)}</select>
+              </div>
+              <div>
+                <label class="form-label">Kegiatan (Kategori)</label>
+                <select name="kategori" class="form-input">
+                  ${Object.keys(ACTIVITY_ICONS).map(k => `<option value="${k}" ${t.kategori===k?'selected':''}>${ACTIVITY_ICONS[k]} ${k}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Detail / Deskripsi</label>
+              <input name="deskripsi" required value="${t.deskripsi || t.kegiatan || ''}" placeholder="Contoh: Shooting Reels produk baru (batch minggu 1)" class="form-input">
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">Qty</label>
+                <input type="number" name="qty" min="1" value="${t.qty}" placeholder="Angka saja, contoh: 5" class="form-input">
+              </div>
+              <div>
+                <label class="form-label">Satuan</label>
+                <select name="satuan" class="form-input">
+                  ${['Reels', 'Feed', 'Carousel', 'Story', 'Video', 'Sesi', 'Konten'].map(s => `<option value="${s}" ${t.satuan===s?'selected':''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Platform</label>
+                <select name="platform" class="form-input">
+                  ${['Instagram', 'TikTok', 'YouTube', 'Semua Platform'].map(p => `<option value="${p}" ${t.platform===p?'selected':''}>${p}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">Tanggal Mulai</label>
+                <input type="date" name="tgl" required value="${t.tgl}" class="form-input">
+                <div class="form-helper">Pilih dari kalender</div>
+              </div>
+              <div>
+                <label class="form-label">Deadline</label>
+                <input type="date" name="deadline" required value="${t.deadline}" class="form-input">
+                <div class="form-helper">Pilih dari kalender</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">PIC</label>
+                <select name="pic" class="form-input">${getTeamOptions(t.pic)}</select>
+              </div>
+              <div>
+                <label class="form-label">Status</label>
+                <select name="status" class="form-input">
+                  ${['Belum Mulai', 'Proses', 'Selesai'].map(s => `<option value="${s}" ${t.status===s?'selected':''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Prioritas</label>
+                <select name="prioritas" class="form-input">
+                  ${['Rendah', 'Sedang', 'Tinggi'].map(p => `<option value="${p}" ${t.prioritas===p?'selected':''}>${p}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">Approval Klien</label>
+                <select name="approval" class="form-input">
+                  ${['Tidak Perlu', 'Belum Dikirim', 'Menunggu Klien', 'Disetujui'].map(a => `<option value="${a}" ${t.approval===a?'selected':''}>${a}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Link Aset / Drive</label>
+                <input name="link" value="${t.link || ''}" placeholder="Contoh: https://drive.google.com/drive/folders/..." class="form-input">
+                <div class="form-helper">Awali dengan https://</div>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Catatan</label>
+              <textarea name="catatan" rows="2" placeholder="Contoh: Bawa properti & produk lengkap" class="form-input">${t.catatan || ''}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian text-xs font-bold cursor-pointer">Simpan Task</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveTaskForm(e, id) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      d.kegiatan = d.deskripsi;
+      d.qty = Number(d.qty) || 1;
+      if (id) {
+        const idx = state.tasks.findIndex(x => x.id === id);
+        if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], ...d };
+        showToast('Task diperbarui');
+      } else {
+        d.id = 'TSK-' + Date.now();
+        state.tasks.unshift(d);
+        showToast('Task baru ditambahkan');
+      }
+      saveState(); closeModal(); renderApp();
+    }
+
+    // =========================================================================
+    // 8. VIEW: PIPELINE KONTEN (11 Stages)
+    // =========================================================================
+    function renderKonten(el) {
+      if (state.konten.length === 0) {
+        el.innerHTML = emptyStateHTML('layers', 'Belum ada data Konten di Pipeline', 'Kelola ide konten dari Brief, Produksi, Editing, Review, Approval Klien hingga Sudah Posting lengkap dengan deteksi otomatis KLIEN LAMBAT (>2 hari).', 'Tambah Konten Pertama', 'openKontenModal()');
+        return;
+      }
+
+      const list = state.konten.filter(k => {
+        if (filters.kontenBrand !== 'Semua' && k.brand !== filters.kontenBrand) return false;
+        return true;
+      });
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="kaulative-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center p-1 rounded-xl bg-obsidian border border-borderSubtle">
+                <button onclick="kontenViewMode='kanban'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${kontenViewMode==='kanban' ? 'bg-kaulative text-obsidian' : 'text-zinc-400'}">Kanban</button>
+                <button onclick="kontenViewMode='table'; renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${kontenViewMode==='table' ? 'bg-kaulative text-obsidian' : 'text-zinc-400'}">Tabel</button>
+              </div>
+              <select onchange="filters.kontenBrand=this.value; renderApp()" class="form-input !w-auto !text-xs">
+                <option value="Semua">Semua Brand</option>
+                ${state.brands.map(b => `<option value="${b.nama}" ${filters.kontenBrand===b.nama?'selected':''}>${b.nama}</option>`).join('')}
+              </select>
+            </div>
+            <button onclick="openKontenModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Tambah Konten</button>
+          </div>
+
+          ${kontenViewMode === 'kanban' ? `
+            <div class="flex gap-4 overflow-x-auto pb-4 items-start">
+              ${KONTEN_STAGES.map((stage, sIdx) => {
+                const items = list.filter(k => k.stage === stage);
+                return `
+                  <div class="w-[260px] shrink-0 rounded-2xl bg-[#101014] border border-borderSubtle p-3">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                      <span class="text-xs font-bold text-zinc-200 truncate">${stage}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-[10px] font-bold text-zinc-400 tabular-nums">${items.length}</span>
+                    </div>
+                    <div class="space-y-2.5 min-h-[50px]">
+                      ${items.map(k => {
+                        const slow = isClientSlow(k);
+                        return `
+                          <div class="p-3.5 rounded-xl bg-surface border ${slow ? 'border-kaulative/60' : 'border-borderSubtle'}">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                              <span class="text-[10px] font-bold text-zinc-500">${k.id} · ${k.brand || '-'}</span>
+                              ${slow ? `<span class="px-1.5 py-0.5 rounded bg-kaulative text-obsidian text-[9px] font-extrabold animate-soft-pulse">KLIEN LAMBAT</span>` : ''}
+                            </div>
+                            <div class="text-xs font-bold text-white mb-2 cursor-pointer hover:text-kaulative" onclick="openKontenModal('${k.id}')">${k.judul}</div>
+                            <div class="text-[10px] text-zinc-400 mb-3">${k.format} · ${k.platform} · Rev ${k.revisiKe || 0}</div>
+                            <div class="flex items-center justify-between pt-2 border-t border-borderSubtle">
+                              <button ${sIdx===0 ? 'disabled' : ''} onclick="moveKontenStage('${k.id}', -1)" class="p-1 text-zinc-400 disabled:opacity-20 cursor-pointer"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+                              <button onclick="openKontenModal('${k.id}')" class="text-[10px] font-semibold text-zinc-400 hover:text-white cursor-pointer">Edit</button>
+                              <button ${sIdx===KONTEN_STAGES.length-1 ? 'disabled' : ''} onclick="moveKontenStage('${k.id}', 1)" class="p-1 text-kaulative disabled:opacity-20 cursor-pointer"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="kaulative-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-borderSubtle bg-white/[0.02] text-[11px] uppercase tracking-wider text-zinc-500">
+                      <th class="py-3.5 px-4 font-semibold">ID & Judul</th>
+                      <th class="py-3.5 px-3 font-semibold">Brand</th>
+                      <th class="py-3.5 px-3 font-semibold">Tahap</th>
+                      <th class="py-3.5 px-3 font-semibold">Revisi</th>
+                      <th class="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-borderSubtle/60">
+                    ${list.map(k => `
+                      <tr class="hover:bg-white/[0.02]">
+                        <td class="py-3.5 px-4"><div class="text-xs font-bold text-zinc-500">${k.id}</div><div class="text-sm font-semibold text-white">${k.judul}</div></td>
+                        <td class="py-3.5 px-3 text-xs text-zinc-300">${k.brand || '-'}</td>
+                        <td class="py-3.5 px-3 text-xs text-kaulative font-semibold">${k.stage}</td>
+                        <td class="py-3.5 px-3 text-xs text-zinc-300 tabular-nums">${k.revisiKe || 0}</td>
+                        <td class="py-3.5 px-4 text-right">
+                          <button onclick="openKontenModal('${k.id}')" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="deleteKonten('${k.id}')" class="p-1.5 text-zinc-400 hover:text-rose-400 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function moveKontenStage(id, dir) {
+      const k = state.konten.find(x => x.id === id);
+      if (!k) return;
+      const next = KONTEN_STAGES.indexOf(k.stage) + dir;
+      if (next >= 0 && next < KONTEN_STAGES.length) {
+        k.stage = KONTEN_STAGES[next];
+        if (k.stage === 'Approval Klien' && !k.tglKirim) k.tglKirim = TODAY_STR;
+        saveState(); showToast(`${k.id} pindah ke ${k.stage}`); renderApp();
+      }
+    }
+    function deleteKonten(id) {
+      state.konten = state.konten.filter(x => x.id !== id);
+      saveState(); showToast('Konten dihapus', 'warning'); renderApp();
+    }
+
+    function openKontenModal(id = null) {
+      const existing = id ? state.konten.find(x => x.id === id) : null;
+      const k = existing || {
+        id: '', brand: state.brands[0]?.nama || '', judul: '', format: 'Reels', platform: 'Instagram',
+        pilar: '', stage: 'Ide', revisiKe: '', tglKirim: '', tglPost: '', pic: state.tim[0]?.nama || '', link: '', catatan: ''
+      };
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-base font-bold text-white">${existing ? `Edit Konten (${existing.id})` : 'Tambah Konten Pipeline'}</h3>
+            <button onclick="closeModal()" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="saveKontenForm(event, '${id || ''}')" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">ID Konten</label>
+                <input name="id" required value="${k.id}" placeholder="Contoh: KTN-001" class="form-input">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="form-label">Judul / Ide Konten</label>
+                <input name="judul" required value="${k.judul}" placeholder="Contoh: 5 ide hampers akhir tahun" class="form-input">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Brand</label><select name="brand" class="form-input">${getBrandOptions(k.brand)}</select></div>
+              <div><label class="form-label">Tahap Pipeline</label><select name="stage" class="form-input">${KONTEN_STAGES.map(s => `<option value="${s}" ${k.stage===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><label class="form-label">Format</label><select name="format" class="form-input">${['Reels','Carousel','Feed','Story'].map(f=>`<option ${k.format===f?'selected':''}>${f}</option>`).join('')}</select></div>
+              <div><label class="form-label">Platform</label><select name="platform" class="form-input">${['Instagram','TikTok','YouTube'].map(p=>`<option ${k.platform===p?'selected':''}>${p}</option>`).join('')}</select></div>
+              <div><label class="form-label">Revisi ke-</label><input type="number" name="revisiKe" min="0" value="${k.revisiKe}" placeholder="Angka saja, contoh: 0" class="form-input"></div>
+              <div><label class="form-label">PIC</label><select name="pic" class="form-input">${getTeamOptions(k.pic)}</select></div>
+            </div>
+            <div>
+              <label class="form-label">Pilar Konten</label>
+              <input name="pilar" value="${k.pilar}" placeholder="Pilih atau contoh: Edukasi, Promo, Behind the Scene, Social Proof" class="form-input">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">Tgl Kirim Approval</label>
+                <input type="date" name="tglKirim" value="${k.tglKirim || ''}" class="form-input">
+                <div class="form-helper">Pilih dari kalender</div>
+              </div>
+              <div>
+                <label class="form-label">Link Draft / Aset</label>
+                <input name="link" value="${k.link || ''}" placeholder="Contoh: https://drive.google.com/file/d/..." class="form-input">
+                <div class="form-helper">Awali dengan https://</div>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Catatan / Feedback Klien</label>
+              <textarea name="catatan" rows="2" placeholder="Contoh: Ganti hook 3 detik pertama" class="form-input">${k.catatan || ''}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian text-xs font-bold cursor-pointer">Simpan Konten</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveKontenForm(e, oldId) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      d.revisiKe = Number(d.revisiKe) || 0;
+      if (oldId) {
+        const idx = state.konten.findIndex(x => x.id === oldId);
+        if (idx !== -1) state.konten[idx] = { ...state.konten[idx], ...d };
+        showToast('Konten diperbarui');
+      } else {
+        state.konten.unshift(d);
+        showToast('Konten baru ditambahkan');
+      }
+      saveState(); closeModal(); renderApp();
+    }
+
+    // =========================================================================
+    // 9. VIEW: PERFORMA & LAPORAN
+    // =========================================================================
+    function renderPerforma(el) {
+      if (state.performa.length === 0) {
+        el.innerHTML = emptyStateHTML('bar-chart-3', 'Belum ada data Performa Postingan', 'Catat hasil reach, views, likes, komentar, shares, saves, klik link, dan follower baru untuk menghitung Engagement Rate (ER) dan grafik secara otomatis.', 'Input Performa Pertama', 'openPerformaModal()');
+        return;
+      }
+
+      const list = state.performa.filter(p => filters.perfBrand === 'Semua' || p.brand === filters.perfBrand).map(p => {
+        const interaksi = Number(p.likes) + Number(p.komentar) + Number(p.shares) + Number(p.saves);
+        const er = p.reach > 0 ? ((interaksi / p.reach) * 100) : 0;
+        return { ...p, interaksi, er };
+      });
+      const totalReach = list.reduce((s, p) => s + Number(p.reach), 0);
+      const totalInteraksi = list.reduce((s, p) => s + p.interaksi, 0);
+      const avgER = totalReach > 0 ? ((totalInteraksi / totalReach) * 100).toFixed(2) : '0.00';
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="kaulative-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <select onchange="filters.perfBrand=this.value; renderApp()" class="form-input !w-auto !text-xs">
+              <option value="Semua">Semua Brand</option>
+              ${state.brands.map(b => `<option value="${b.nama}" ${filters.perfBrand===b.nama?'selected':''}>${b.nama}</option>`).join('')}
+            </select>
+            <button onclick="openPerformaModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Input Insight</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="kaulative-card p-5"><div class="text-xs text-zinc-400">Total Reach</div><div class="text-3xl font-extrabold text-white mt-1 tabular-nums">${totalReach.toLocaleString('id-ID')}</div></div>
+            <div class="kaulative-card p-5"><div class="text-xs text-zinc-400">Total Interaksi</div><div class="text-3xl font-extrabold text-white mt-1 tabular-nums">${totalInteraksi.toLocaleString('id-ID')}</div></div>
+            <div class="kaulative-yellow-card p-5"><div class="text-xs font-bold uppercase opacity-75">Rata-rata ER (Reach)</div><div class="text-3xl font-extrabold mt-1 tabular-nums">${avgER}%</div></div>
+          </div>
+          <div class="kaulative-card p-5"><h3 class="text-sm font-bold text-white mb-4">Perbandingan Reach Postingan</h3><div class="h-60"><canvas id="chartPerf"></canvas></div></div>
+          <div class="kaulative-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-borderSubtle bg-white/[0.02] text-[11px] uppercase tracking-wider text-zinc-500">
+                    <th class="py-3.5 px-4">Konten & Brand</th><th class="py-3.5 px-3 text-right">Reach</th><th class="py-3.5 px-3 text-right">Interaksi</th><th class="py-3.5 px-4 text-right">ER (%)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderSubtle/60">
+                  ${list.map(p => `
+                    <tr>
+                      <td class="py-3.5 px-4"><div class="text-sm font-semibold text-white">${p.kontenId} · ${p.brand}</div><div class="text-[11px] text-zinc-400">${p.platform} · ${formatDateID(p.tgl)}</div></td>
+                      <td class="py-3.5 px-3 text-right text-xs tabular-nums">${Number(p.reach).toLocaleString('id-ID')}</td>
+                      <td class="py-3.5 px-3 text-right text-xs font-bold text-white tabular-nums">${p.interaksi.toLocaleString('id-ID')}</td>
+                      <td class="py-3.5 px-4 text-right text-xs font-bold text-kaulative tabular-nums">${p.er.toFixed(2)}%</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      setTimeout(() => {
+        const ctx = document.getElementById('chartPerf');
+        if (ctx) {
+          chartInstances.perf = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: list.map(p => p.kontenId),
+              datasets: [{ label: 'Reach', data: list.map(p => p.reach), backgroundColor: '#FACC15', borderRadius: 8 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#A1A1AA' }, grid: { display: false } }, y: { ticks: { color: '#71717A' }, grid: { color: 'rgba(255,255,255,0.05)' } } } }
+          });
+        }
+      }, 20);
+    }
+
+    function openPerformaModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-base font-bold text-white">Input Performa Postingan</h3>
+            <button onclick="closeModal()" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="savePerformaForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">ID Konten</label><input name="kontenId" required placeholder="Contoh: KTN-001" class="form-input"></div>
+              <div><label class="form-label">Brand</label><select name="brand" class="form-input">${getBrandOptions()}</select></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">Tgl Posting</label>
+                <input type="date" name="tgl" value="${TODAY_STR}" class="form-input">
+                <div class="form-helper">Pilih dari kalender</div>
+              </div>
+              <div>
+                <label class="form-label">Platform</label>
+                <select name="platform" class="form-input">
+                  <option>Instagram Reels</option><option>Instagram Carousel</option><option>Instagram Feed</option><option>TikTok Reels</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Link Postingan</label>
+              <input name="link" placeholder="Contoh: https://instagram.com/p/..." class="form-input">
+              <div class="form-helper">Awali dengan https://</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><label class="form-label">Reach</label><input type="number" name="reach" required placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+              <div><label class="form-label">Views</label><input type="number" name="views" placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+              <div><label class="form-label">Likes</label><input type="number" name="likes" placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+              <div><label class="form-label">Komentar</label><input type="number" name="komentar" placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+              <div><label class="form-label">Shares</label><input type="number" name="shares" placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+              <div><label class="form-label">Saves</label><input type="number" name="saves" placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+              <div><label class="form-label">Klik Link</label><input type="number" name="klikLink" placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+              <div><label class="form-label">Follower Baru</label><input type="number" name="followerBaru" placeholder="Angka saja, contoh: 4200" class="form-input"></div>
+            </div>
+            <div>
+              <label class="form-label">Catatan / Insight</label>
+              <textarea name="catatan" rows="2" placeholder="Contoh: Hook 3 detik pertama kuat, banyak save" class="form-input"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian text-xs font-bold cursor-pointer">Simpan Data</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function savePerformaForm(e) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      ['reach','views','likes','komentar','shares','saves','klikLink','followerBaru'].forEach(k => d[k] = Number(d[k]) || 0);
+      state.performa.unshift({ id: 'PRF-' + Date.now(), ...d });
+      saveState(); closeModal(); showToast('Data performa disimpan'); renderApp();
+    }
+
+    // =========================================================================
+    // 10. VIEW: BRAND & TIM
+    // =========================================================================
+    function renderBrandTim(el) {
+      el.innerHTML = `
+        <div class="space-y-8">
+          <!-- Brand Section -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div><h2 class="text-base font-bold text-white">Daftar Brand (${state.brands.length})</h2><p class="text-xs text-zinc-400">Klien aktif, paket layanan & target konten bulanan</p></div>
+              <button onclick="openBrandModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Tambah Brand</button>
+            </div>
+            ${state.brands.length === 0 ? emptyStateHTML('briefcase', 'Belum ada data Brand', 'Klik + Tambah Brand untuk mulai mengisi daftar klien aktif beserta target konten dan fee bulanan.', 'Tambah Brand', 'openBrandModal()') : `
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                ${state.brands.map(b => `
+                  <div class="kaulative-card p-5">
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase ${getStatusBadge(b.status)}">${b.status}</span>
+                      <span class="text-xs font-bold text-kaulative tabular-nums">${formatRupiah(b.fee)}/bln</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white">${b.nama}</h3>
+                    <p class="text-xs text-zinc-400 mb-3">${b.paket}</p>
+                    <div class="text-xs space-y-1 text-zinc-300">
+                      <div class="flex justify-between"><span class="text-zinc-500">Klien / PIC</span><span>${b.picKlien || '-'}</span></div>
+                      <div class="flex justify-between"><span class="text-zinc-500">Target</span><span>${b.target} konten/bln</span></div>
+                      <div class="flex justify-between"><span class="text-zinc-500">AM</span><span>${b.am || '-'}</span></div>
+                    </div>
+                    <div class="flex justify-end gap-1 mt-4 pt-3 border-t border-borderSubtle">
+                      <button onclick="deleteBrand('${b.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Team Section -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div><h2 class="text-base font-bold text-white">Daftar Tim (${state.tim.length})</h2><p class="text-xs text-zinc-400">Kapasitas maksimal task aktif per anggota</p></div>
+              <button onclick="openTeamModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Tambah Tim</button>
+            </div>
+            ${state.tim.length === 0 ? emptyStateHTML('users', 'Belum ada anggota Tim', 'Klik + Tambah Tim untuk mendaftarkan anggota beserta peran dan kapasitas beban kerja maksimalnya.', 'Tambah Tim', 'openTeamModal()') : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${state.tim.map(m => {
+                  const active = state.tasks.filter(t => t.pic === m.nama && t.status !== 'Selesai').length;
+                  const pct = m.kapasitas > 0 ? Math.min(100, Math.round((active / m.kapasitas) * 100)) : 0;
+                  return `
+                    <div class="kaulative-card p-5">
+                      <div class="flex items-center justify-between mb-3">
+                        <div>
+                          <div class="text-sm font-bold text-white">${m.nama}</div>
+                          <div class="text-xs text-zinc-400">${m.peran} · ${m.kontak || '-'}</div>
+                        </div>
+                        <button onclick="deleteTeam('${m.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+                      </div>
+                      <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-zinc-400">Beban Kerja: <strong class="text-white tabular-nums">${active}</strong> / ${m.kapasitas} task</span>
+                        <span class="font-bold text-kaulative tabular-nums">${pct}%</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
+                        <div class="h-full rounded-full ${pct>=90?'bg-rose-500':pct>=60?'bg-kaulative':'bg-emerald-400'}" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function openBrandModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5"><h3 class="text-base font-bold text-white">Tambah Brand Klien</h3><button onclick="closeModal()" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+          <form onsubmit="saveBrandForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Nama Brand</label><input name="nama" required placeholder="Contoh: Primo Home & Autocare" class="form-input"></div>
+              <div><label class="form-label">Klien / PIC</label><input name="picKlien" placeholder="Contoh: Budi Santoso" class="form-input"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Layanan / Paket</label><input name="paket" placeholder="Contoh: Social Media Management" class="form-input"></div>
+              <div><label class="form-label">Target Konten per Bulan</label><input type="number" name="target" placeholder="Angka saja, contoh: 15" class="form-input"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">Fee Bulanan (Rp)</label>
+                <input type="number" name="fee" placeholder="Angka saja tanpa titik/Rp, contoh: 2500000" class="form-input">
+                <div class="form-helper">Masukkan angka saja tanpa titik atau Rp</div>
+              </div>
+              <div><label class="form-label">Account Manager</label><input name="am" placeholder="Contoh: Dima Syauqi" class="form-input"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Mulai Kontrak</label><input type="date" name="mulai" value="${TODAY_STR}" class="form-input"><div class="form-helper">Pilih dari kalender</div></div>
+              <div><label class="form-label">Akhir Kontrak</label><input type="date" name="akhir" class="form-input"><div class="form-helper">Pilih dari kalender</div></div>
+            </div>
+            <div><label class="form-label">Link Brief / Drive</label><input name="link" placeholder="Contoh: https://drive.google.com/..." class="form-input"><div class="form-helper">Awali dengan https://</div></div>
+            <div><label class="form-label">Catatan</label><textarea name="catatan" rows="2" placeholder="Contoh: Prioritas konversi TikTok Shop" class="form-input"></textarea></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian text-xs font-bold cursor-pointer">Simpan Brand</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveBrandForm(e) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      state.brands.push({ id: 'BRD-' + Date.now(), ...d, target: Number(d.target) || 0, fee: Number(d.fee) || 0, status: 'Aktif' });
+      saveState(); closeModal(); showToast('Brand berhasil ditambahkan'); renderApp();
+    }
+    function deleteBrand(id) { state.brands = state.brands.filter(b => b.id !== id); saveState(); showToast('Brand dihapus', 'warning'); renderApp(); }
+
+    function openTeamModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5"><h3 class="text-base font-bold text-white">Tambah Anggota Tim</h3><button onclick="closeModal()" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+          <form onsubmit="saveTeamForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Nama</label><input name="nama" required placeholder="Contoh: Dhafin Fadhlur Rahman" class="form-input"></div>
+              <div><label class="form-label">Peran</label><input name="peran" required placeholder="Contoh: Director & Project Manager" class="form-input"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Kontak / WA</label><input name="kontak" placeholder="Contoh: 081234567890" class="form-input"></div>
+              <div><label class="form-label">Kapasitas (maks task aktif)</label><input type="number" name="kapasitas" required placeholder="Angka saja, contoh: 8" class="form-input"></div>
+            </div>
+            <div><label class="form-label">Catatan</label><textarea name="catatan" rows="2" placeholder="Contoh: Fokus strategi & approval klien" class="form-input"></textarea></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian text-xs font-bold cursor-pointer">Simpan Tim</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveTeamForm(e) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      state.tim.push({ id: 'TM-' + Date.now(), ...d, kapasitas: Number(d.kapasitas) || 8 });
+      saveState(); closeModal(); showToast('Anggota tim ditambahkan'); renderApp();
+    }
+    function deleteTeam(id) { state.tim = state.tim.filter(m => m.id !== id); saveState(); showToast('Anggota tim dihapus', 'warning'); renderApp(); }
+
+    // =========================================================================
+    // 11. VIEW: INVOICE
+    // =========================================================================
+    function renderInvoice(el) {
+      if (state.invoices.length === 0) {
+        el.innerHTML = emptyStateHTML('receipt', 'Belum ada data Invoice', 'Buat tagihan klien untuk memantau status bayar, total piutang berjalan, dan peringatan otomatis jika melewati jatuh tempo.', 'Buat Invoice Pertama', 'openInvoiceModal()');
+        return;
+      }
+      const piutang = state.invoices.filter(i => i.status !== 'Lunas').reduce((s, i) => s + Number(i.nominal || 0), 0);
+      const lunas = state.invoices.filter(i => i.status === 'Lunas').reduce((s, i) => s + Number(i.nominal || 0), 0);
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="kaulative-card p-5"><div class="text-xs text-zinc-400">Total Lunas</div><div class="text-2xl font-extrabold text-emerald-400 mt-1 tabular-nums">${formatRupiah(lunas)}</div></div>
+            <div class="kaulative-card p-5"><div class="text-xs text-zinc-400">Piutang Belum Terbayar</div><div class="text-2xl font-extrabold text-white mt-1 tabular-nums">${formatRupiah(piutang)}</div></div>
+          </div>
+          <div class="flex justify-end"><button onclick="openInvoiceModal()" class="px-4 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian font-bold text-xs cursor-pointer">+ Buat Invoice</button></div>
+          <div class="kaulative-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-borderSubtle bg-white/[0.02] text-[11px] uppercase tracking-wider text-zinc-500">
+                    <th class="py-3.5 px-4">No. Invoice & Brand</th><th class="py-3.5 px-3">Periode</th><th class="py-3.5 px-3 text-right">Nominal</th><th class="py-3.5 px-3">Jatuh Tempo</th><th class="py-3.5 px-3">Status</th><th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderSubtle/60">
+                  ${state.invoices.map(inv => {
+                    const late = isInvoiceLate(inv);
+                    return `
+                      <tr>
+                        <td class="py-3.5 px-4"><div class="text-sm font-bold text-white">${inv.id}</div><div class="text-[11px] text-zinc-400">${inv.brand || '-'}</div></td>
+                        <td class="py-3.5 px-3 text-xs text-zinc-300">${inv.periode}</td>
+                        <td class="py-3.5 px-3 text-right text-xs font-bold text-white tabular-nums">${formatRupiah(inv.nominal)}</td>
+                        <td class="py-3.5 px-3 whitespace-nowrap"><div class="text-xs font-semibold ${late?'text-rose-400':'text-zinc-200'} tabular-nums">${formatDateID(inv.jatuhTempo)}</div>${late?`<div class="text-[10px] font-extrabold text-rose-500">TELAT BAYAR</div>`:''}</td>
+                        <td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${getStatusBadge(inv.status)}">${inv.status}</span></td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                          ${inv.status!=='Lunas'?`<button onclick="markInvoicePaid('${inv.id}')" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-bold mr-1 cursor-pointer">Lunas</button>`:''}
+                          <button onclick="deleteInvoice('${inv.id}')" class="p-1.5 text-zinc-400 hover:text-rose-400 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function markInvoicePaid(id) {
+      const inv = state.invoices.find(i => i.id === id);
+      if (inv) { inv.status = 'Lunas'; inv.tglBayar = TODAY_STR; saveState(); showToast('Invoice ditandai Lunas'); renderApp(); }
+    }
+    function deleteInvoice(id) { state.invoices = state.invoices.filter(i => i.id !== id); saveState(); showToast('Invoice dihapus', 'warning'); renderApp(); }
+
+    function openInvoiceModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5"><h3 class="text-base font-bold text-white">Buat Invoice Baru</h3><button onclick="closeModal()" class="p-1.5 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+          <form onsubmit="saveInvoiceForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">No. Invoice</label><input name="id" required placeholder="Contoh: INV-2026-12-PRIMO" class="form-input"></div>
+              <div><label class="form-label">Brand</label><select name="brand" class="form-input">${getBrandOptions()}</select></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Periode</label><input name="periode" required placeholder="Contoh: Des 2026" class="form-input"></div>
+              <div>
+                <label class="form-label">Nominal (Rp)</label>
+                <input type="number" name="nominal" required placeholder="Angka saja tanpa titik/Rp, contoh: 1500000" class="form-input">
+                <div class="form-helper">Masukkan angka saja tanpa titik atau Rp</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="form-label">Tgl Terbit</label><input type="date" name="terbit" value="${TODAY_STR}" class="form-input"><div class="form-helper">Pilih dari kalender</div></div>
+              <div><label class="form-label">Jatuh Tempo</label><input type="date" name="jatuhTempo" required class="form-input"><div class="form-helper">Pilih dari kalender</div></div>
+            </div>
+            <div><label class="form-label">Catatan</label><textarea name="catatan" rows="2" placeholder="Contoh: Termin bulan Desember" class="form-input"></textarea></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.05] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian text-xs font-bold cursor-pointer">Simpan Invoice</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveInvoiceForm(e) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      state.invoices.unshift({ ...d, nominal: Number(d.nominal) || 0, status: 'Belum Bayar', tglBayar: '' });
+      saveState(); closeModal(); showToast('Invoice baru dibuat'); renderApp();
+    }
+
+    // =========================================================================
+    // 12. RESET & SAMPLE SIMULATION
+    // =========================================================================
+    function openSampleConfirmModal() {
+      openModal(`
+        <div class="p-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-kaulative/15 text-kaulative flex items-center justify-center mx-auto mb-3"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
+          <h3 class="text-base font-bold text-white mb-1">Isi Contoh Format (1 Baris)?</h3>
+          <p class="text-xs text-zinc-400 mb-5">Aplikasi akan menambahkan 1 baris contoh di setiap menu agar Anda bisa melihat simulasi tampilannya. Anda bisa mengosongkannya lagi kapan saja.</p>
+          <div class="flex justify-center gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+            <button onclick="loadSampleOneRow()" class="px-5 py-2 rounded-xl bg-kaulative hover:bg-kaulativeHover text-obsidian text-xs font-bold cursor-pointer">Ya, Isi Contoh</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function loadSampleOneRow() {
+      state = JSON.parse(JSON.stringify(SAMPLE_ONE_ROW));
+      saveState(); closeModal(); showToast('Contoh format (1 baris) berhasil dimuat'); renderApp();
+    }
+
+    function openResetModal() {
+      openModal(`
+        <div class="p-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
+          <h3 class="text-base font-bold text-white mb-1">Reset / Kosongkan Semua Data?</h3>
+          <p class="text-xs text-zinc-400 mb-5">Seluruh data Brand, Tim, Task, Konten, Performa, dan Invoice akan dikosongkan kembali ke kondisi awal.</p>
+          <div class="flex justify-center gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] text-zinc-300 text-xs font-semibold cursor-pointer">Batal</button>
+            <button onclick="resetAllData()" class="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">Ya, Kosongkan</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(EMPTY_DATA));
+      saveState(); closeModal(); showToast('Semua data telah dikosongkan', 'warning'); renderApp();
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => renderApp());
+  </script>
+</body>
+</html>
